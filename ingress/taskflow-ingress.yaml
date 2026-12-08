@@ -15,7 +15,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: taskflow.kene.dev
+    - host: taskflow.kenedevops.online
       http:
         paths:
           - path: /
