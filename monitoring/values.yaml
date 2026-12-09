@@ -39,6 +39,8 @@ grafana:
     enabled: true
     storageClassName: gp3
     size: 5Gi
+  deploymentStrategy:
+    type: Recreate
   ingress:
     enabled: true
     ingressClassName: alb
