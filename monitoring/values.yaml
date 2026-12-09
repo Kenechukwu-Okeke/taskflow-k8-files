@@ -1,0 +1,66 @@
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # lets Prometheus discover ServiceMonitors from any namespace, not only ones with the chart's release label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 1Gi }
+      limits: { memory: 2Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+
+grafana:
+  grafana.ini:
+    server:
+      root_url: https://grafana.kenedevops.online
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 5Gi
+  ingress:
+    enabled: true
+    ingressClassName: alb
+    hosts:
+      - grafana.kenedevops.online
+    path: /
+    pathType: Prefix
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:692707725907:certificate/e03dcc62-f7e5-4b46-8560-94d2b063611e
+      alb.ingress.kubernetes.io/group.name: taskflow
+      alb.ingress.kubernetes.io/healthcheck-path: /api/health
+
+# EKS manages the control plane, so these targets are not reachable and would show as permanently down
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
