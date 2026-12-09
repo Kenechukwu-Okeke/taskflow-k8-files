@@ -73,7 +73,7 @@ grafana:
               - uid: slack-taskflow
                 type: slack
                 settings:
-                  url: $SLACK_WEBHOOK_URL
+                  url: $Slack_Webhook
 
     policies.yaml:
       apiVersion: 1
