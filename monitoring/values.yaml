@@ -54,6 +54,31 @@ grafana:
       alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:692707725907:certificate/e03dcc62-f7e5-4b46-8560-94d2b063611e
       alb.ingress.kubernetes.io/group.name: taskflow
       alb.ingress.kubernetes.io/healthcheck-path: /api/health
+  envFromSecrets:
+    - name: slack-webhook
+
+  alerting:
+    contactpoints.yaml:
+      secret:
+        apiVersion: 1
+        contactPoints:
+          - orgId: 1
+            name: slack-taskflow
+            receivers:
+              - uid: slack-taskflow
+                type: slack
+                settings:
+                  url: $SLACK_WEBHOOK_URL
+
+    policies.yaml:
+      apiVersion: 1
+      policies:
+        - orgId: 1
+          receiver: slack-taskflow
+          group_by: ["grafana_folder", "alertname"]
+          group_wait: 30s
+          group_interval: 5m
+          repeat_interval: 4h
 
 # EKS manages the control plane, so these targets are not reachable and would show as permanently down
 kubeEtcd:
