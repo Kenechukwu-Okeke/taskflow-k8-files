@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
       - name: taskflow-frontend
-        image: 692707725907.dkr.ecr.us-east-1.amazonaws.com/taskflow-frontend:9806a35a0557a2d2ec0e0397ed56cb102f9a6ac1
+        image: 692707725907.dkr.ecr.us-east-1.amazonaws.com/taskflow-frontend:8cc8c5be0cb4e083712722e49a997f11b589b130
         imagePullPolicy: IfNotPresent
 
         ports:
