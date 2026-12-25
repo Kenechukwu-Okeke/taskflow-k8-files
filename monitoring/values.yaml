@@ -85,6 +85,77 @@ grafana:
           group_interval: 5m
           repeat_interval: 4h
 
+    # Alert rule kept in Git. A rule created in the Grafana UI lives only in Grafana's
+    # database, so it is lost whenever the Grafana volume is deleted at teardown.
+    rules.yaml:
+      apiVersion: 1
+      groups:
+        - orgId: 1
+          name: taskflow-load
+          folder: taskflow_alerts
+          interval: 1m
+          rules:
+            - uid: taskflow-high-load
+              title: taskflow-high-load-alert
+              condition: C
+              # the condition must hold for 2 minutes before the alert fires
+              for: 2m
+              # no samples means the pods are absent, not that they are busy; a pod-down
+              # alert would be a separate rule, so no data is treated as OK here
+              noDataState: OK
+              execErrState: Error
+              labels:
+                severity: warning
+                app: taskflow
+              annotations:
+                summary: TaskFlow pods are using more than 80% of their CPU requests
+                description: CPU use across the taskflow namespace has been above 80% of the summed pod CPU requests for 2 minutes.
+              data:
+                # A: CPU used by all containers in the namespace (cores) divided by the CPU requested by them (cores)
+                - refId: A
+                  relativeTimeRange:
+                    from: 600
+                    to: 0
+                  datasourceUid: prometheus
+                  model:
+                    refId: A
+                    expr: sum(rate(container_cpu_usage_seconds_total{namespace="taskflow", container!=""}[2m])) / sum(kube_pod_container_resource_requests{namespace="taskflow", resource="cpu"})
+                    instant: false
+                    range: true
+                    intervalMs: 15000
+                    maxDataPoints: 43200
+                # B: reduce the series to its latest value
+                - refId: B
+                  relativeTimeRange:
+                    from: 600
+                    to: 0
+                  datasourceUid: __expr__
+                  model:
+                    refId: B
+                    type: reduce
+                    expression: A
+                    reducer: last
+                    datasource:
+                      type: __expr__
+                      uid: __expr__
+                # C: fire when the latest value is above 0.8
+                - refId: C
+                  relativeTimeRange:
+                    from: 600
+                    to: 0
+                  datasourceUid: __expr__
+                  model:
+                    refId: C
+                    type: threshold
+                    expression: B
+                    conditions:
+                      - evaluator:
+                          type: gt
+                          params: [0.8]
+                    datasource:
+                      type: __expr__
+                      uid: __expr__
+
 # EKS manages the control plane, so these targets are not reachable and would show as permanently down
 kubeEtcd:
   enabled: false
