@@ -108,8 +108,8 @@ grafana:
                 severity: warning
                 app: taskflow
               annotations:
-                summary: TaskFlow pods are using more than 80% of their CPU requests
-                description: CPU use across the taskflow namespace has been above 80% of the summed pod CPU requests for 2 minutes.
+                summary: TaskFlow pods are using more than 10% of their CPU requests
+                description: CPU use across the taskflow namespace has been above 10% of the summed pod CPU requests for 2 minutes.
               data:
                 # A: CPU used by all containers in the namespace (cores) divided by the CPU requested by them (cores)
                 - refId: A
@@ -138,7 +138,12 @@ grafana:
                     datasource:
                       type: __expr__
                       uid: __expr__
-                # C: fire when the latest value is above 0.8
+                # C: fire when the latest value is above 0.1.
+                # 0.1 is a demonstration value, not a production one. The k6 test in
+                # Test-folders/load_testing.js (50 VUs on /api/v1/health) peaked at about 0.166 of
+                # the CPU requests when measured on 2026-12-25, so an 0.8 threshold could never
+                # fire in that test. Raise it (for example to 0.8) when the rule is no longer
+                # being used to prove that alerts reach Slack.
                 - refId: C
                   relativeTimeRange:
                     from: 600
@@ -151,7 +156,7 @@ grafana:
                     conditions:
                       - evaluator:
                           type: gt
-                          params: [0.8]
+                          params: [0.1]
                     datasource:
                       type: __expr__
                       uid: __expr__
